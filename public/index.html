@@ -138,6 +138,7 @@ main { padding: 28px 0 64px; }
 .role-card .en { font-size: 12px; color: var(--muted); }
 .role-card p { margin-top: 8px; font-size: 14px; color: var(--ink2); }
 .role-card .stg { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--navy2); }
+.badge-hard { font-size: 11px; font-weight: 800; background: #fee2e2; color: #9f1239; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
 .badge-new { font-size: 11px; font-weight: 800; background: #fde68a; color: #78350f; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
 .detail-head h2 { font-size: 24px; letter-spacing: -.01em; }
 .detail-head .en { color: var(--muted); font-size: 13px; margin-top: 2px; }
@@ -240,7 +241,7 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
 
     <div class="grid3">
       <div class="card step"><b>1</b><h3>26개 문항에 답하기</h3><p class="muted small">평소의 나를 떠올리며 "그렇다 ↔ 아니다"로 솔직하게 선택하세요. 정답은 없습니다.</p></div>
-      <div class="card step"><b>2</b><h3>적합 직무 Top 3 확인</h3><p class="muted small">12개 직무와의 일치도, 나의 강점·보완 역량을 레이더 차트로 보여드립니다.</p></div>
+      <div class="card step"><b>2</b><h3>적합 직무 Top 3 확인</h3><p class="muted small">11개 직무와의 일치도, 나의 강점·보완 역량을 레이더 차트로 보여드립니다.</p></div>
       <div class="card step"><b>3</b><h3>직무 도감으로 깊이 보기</h3><p class="muted small">KPI·필요 역량·채용공고 속 신호·직무 명칭과 실제 채용공고 예시를 확인하세요.</p></div>
     </div>
     <p class="notice">※ 이 진단은 자기 보고식 문항에 기반한 <b>탐색용 도구</b>입니다. 결과는 가능성을 넓히는 참고 자료이며, 직무 선택을 확정하지 않습니다.
@@ -480,6 +481,7 @@ const ROLES = [
     titles: ["Business Development Manager/Director", "Enterprise Development"],
     keywords: ["전략적 파트너십", "대형 계약", "신사업 개발", "C-level"],
     w: { STRAT: 3, REL: 3, AMBIG: 2, CREA: 1 },
+    hardEntry: "경력직 중심 직무로 신입·주니어 공고가 드물어, 적합 직무 추천에서는 제외했어요. 영업·마케팅·컨설팅 등에서 경력을 쌓은 뒤 도전하는 경우가 일반적입니다.",
     sample: ["BSI — Business Development Executive", "Key Account 관계 관리, 시장 정보 DB 구축, 신규 사업 이니셔티브 제안, 파이프라인 확보, 경영진 레벨 관계 구축."] },
   { id: "se", name: "세일즈 엔지니어", en: "Solutions Architect / Solutions Engineer / Presales",
     tag: "기술적으로 고객에게 확신을 주어 영업이 계약을 따내도록 돕는 직무", stages: [2],
@@ -565,7 +567,7 @@ function roleFit(role, ds) {
 }
 function rankRoles(ans) {
   const ds = dimScores(ans);
-  const list = ROLES.map(r => ({ role: r, fit: roleFit(r, ds) })).sort((a, b) => b.fit - a.fit);
+  const list = ROLES.filter(r => !r.hardEntry).map(r => ({ role: r, fit: roleFit(r, ds) })).sort((a, b) => b.fit - a.fit);
   return { ds, list };
 }
 
@@ -811,7 +813,7 @@ $("#r-copy").addEventListener("click", async e => {
 function renderAtlas() {
   $("#atlas-grid").replaceChildren(...ROLES.map(r =>
     el("button", { type: "button", class: "role-card", onclick: () => openRole(r.id) },
-      el("h3", {}, r.name, r.isNew ? el("span", { class: "badge-new", text: "NEW" }) : null),
+      el("h3", {}, r.name, r.isNew ? el("span", { class: "badge-new", text: "NEW" }) : null, r.hardEntry ? el("span", { class: "badge-hard", text: "진입 난이도 높음" }) : null),
       el("div", { class: "en", text: r.en }),
       el("p", { text: r.tag }),
       el("div", { class: "stg", text: r.stages.length ? "단계: " + r.stages.map(i => LIFE[i][0]).join(" · ") : "단계: 전사 지원" }))));
@@ -821,8 +823,9 @@ let lastRole = null;
 function openRole(id) {
   const r = ROLE_BY_ID[id]; lastRole = id;
   $("#role-head").replaceChildren(
-    el("h2", {}, r.name, r.isNew ? el("span", { class: "badge-new", text: "NEW" }) : null),
-    el("div", { class: "en", text: r.en }), el("p", { text: r.tag }));
+    el("h2", {}, r.name, r.isNew ? el("span", { class: "badge-new", text: "NEW" }) : null, r.hardEntry ? el("span", { class: "badge-hard", text: "진입 난이도 높음" }) : null),
+    el("div", { class: "en", text: r.en }), el("p", { text: r.tag }),
+    r.hardEntry ? el("p", { class: "small", style: "color:var(--rose);font-weight:600", text: r.hardEntry }) : null);
   renderLife($("#life-role"), r.stages);
   const box = (title, items) => el("div", {}, el("h4", { text: title }), el("ul", {}, items.map(t => el("li", { text: t }))));
   $("#role-quad").replaceChildren(
@@ -837,10 +840,10 @@ function openRole(id) {
   $("#role-sample").replaceChildren(r.sample
     ? el("div", { class: "sample" }, el("b", { text: r.sample[0] }), el("br"), r.sample[1])
     : el("div", { class: "sample muted", text: "채용공고 예시 준비 중입니다." }));
-  if (answers.every(Boolean)) {
-    const fit = rankRoles(answers).list.find(x => x.role.id === id);
-    $("#role-mine").textContent = `나의 일치도: ${fit.fit}%`;
-  } else $("#role-mine").textContent = "적합성 진단을 완료하면 이 직무와의 일치도가 표시됩니다.";
+  const fit = answers.every(Boolean) && rankRoles(answers).list.find(x => x.role.id === id);
+  if (r.hardEntry) $("#role-mine").textContent = "경력직 중심 직무라 일치도 진단 대상에서는 제외했습니다.";
+  else if (fit) $("#role-mine").textContent = `나의 일치도: ${fit.fit}%`;
+  else $("#role-mine").textContent = "적합성 진단을 완료하면 이 직무와의 일치도가 표시됩니다.";
   show("role");
 }
 $("#role-back").addEventListener("click", () => show("atlas"));
