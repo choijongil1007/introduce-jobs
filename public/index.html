@@ -293,7 +293,7 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
       <div class="life" id="life-result" style="margin-top:12px"></div>
     </div>
     <p class="notice" id="r-notice">일치도는 각 직무가 중요하게 보는 역량(슬라이드의 KPI·필요 역량·채용공고 신호 기반)에 대한 나의 응답 점수를 가중 평균한 값입니다.
-      점수 차이가 작은 직무끼리는 우열보다 <b>둘 다 후보</b>로 보세요.</p>
+      점수 차이가 작은 직무끼리(1순위와 4%p 이내)는 <b>공동 순위</b>로 표시하니, 우열보다 <b>모두 후보</b>로 보세요.</p>
     <div class="result-actions no-print">
       <div class="dl-wrap">
         <button class="btn solid" id="r-dl" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="dl-menu">⬇ 결과 다운로드</button>
@@ -399,15 +399,15 @@ const QUESTIONS = [
   ["CODE", "하루 대부분을 코드를 읽고 쓰고 리뷰하는 데 써도 지루하지 않다."],
   ["COMM", "여러 사람 앞에서 발표하거나 시연하는 것이 부담보다 즐거움에 가깝다."],
   ["REL", "이견이 있는 상대와 협상해 서로 받아들일 합의점을 찾는 일이 흥미롭다."],
-  ["DATA", "비효율적인 업무 절차를 발견하면 개선안을 만들어 고치고 싶어진다."],
+  ["DATA", "어떤 일이 잘되고 있는지 알려면, 먼저 무엇을 숫자(지표)로 재야 할지부터 고민하는 편이다."],
   ["PM", "이해관계가 다른 사람들 사이를 조율해 일이 굴러가게 만드는 데 보람을 느낀다."],
   ["DIAG", "급한 장애 상황에서도 침착하게 단계별로 원인을 좁혀갈 수 있다."],
   ["CREA", "같은 제품도 어떤 메시지로 포장하면 사람들이 반응할지 자주 생각해 본다."],
   ["DRIVE", "거절당하거나 일이 틀어져도 금방 털고 다시 도전할 수 있다."],
   ["STRAT", "시장·경쟁·고객 상황을 보고 어디에 집중해야 할지 방향을 정하는 일에 끌린다."],
-  ["AMBIG", "고객 현장에 직접 들어가 사람들과 부딪히며 문제를 푸는 일이 나쁘지 않다."],
-  ["LONG", "고객이 제품을 잘 쓰고 있는지 데이터로 확인하고 먼저 연락하는 편이다."],
-  ["STAB", "일하는 리듬이 예측 가능하고 안정적인 환경이 편하다."],
+  ["AMBIG", "\"뭔가 이상한데 뭐가 문제인지 모르겠다\"는 말을 들으면, 질문을 던져가며 문제를 구체화하는 일이 흥미롭다."],
+  ["LONG", "누가 도움을 요청하기 전에, 일이 잘 진행되고 있는지 먼저 확인하고 챙기는 편이다."],
+  ["STAB", "반복되는 확인·기록 작업도 빠짐없이 마무리했을 때 성취감을 느낀다."],
   ["TECH", "새로운 기술 트렌드(AI, 클라우드 등)를 꾸준히 찾아보고 직접 써본다."],
 ];
 
@@ -565,6 +565,18 @@ function roleFit(role, ds) {
   for (const [d, w] of Object.entries(role.w)) { num += w * ds[d]; den += w; }
   return Math.round(num / den);
 }
+/* 1위(묶음의 첫 직무)와 점수 차가 NEAR(%p) 이내면 같은 순위 묶음(공동 순위).
+   문항 하나(가중치 3 차원 기준 ≈4%p)만 바꿔도 뒤집히는 차이라 우열로 보지 않는다. */
+const NEAR = 4;
+function rankLabels(list) {
+  const out = []; let head = 0;
+  list.forEach((x, i) => {
+    if (list[head].fit - x.fit > NEAR) head = i;
+    out.push({ no: head + 1, tied: false });
+  });
+  out.forEach((x, i) => { x.tied = out.some((y, j) => j !== i && y.no === x.no); });
+  return out;
+}
 function rankRoles(ans) {
   const ds = dimScores(ans);
   const list = ROLES.filter(r => !r.hardEntry).map(r => ({ role: r, fit: roleFit(r, ds) })).sort((a, b) => b.fit - a.fit);
@@ -713,12 +725,15 @@ function renderProfile(list, ds) {
 function renderResult() {
   const { ds, list } = rankRoles(answers);
   $("#print-date").textContent = kstDate().ko;
-  $("#r-sub").textContent = `26개 문항 응답 결과입니다. 1순위는 "${list[0].role.name}" (${list[0].fit}%).`;
-  const medals = ["1순위", "2순위", "3순위"];
+  const labels = rankLabels(list);
+  const firstGroup = list.filter((_, i) => labels[i].no === 1);
+  $("#r-sub").textContent = firstGroup.length > 1
+    ? `26개 문항 응답 결과입니다. ${firstGroup.slice(0, 3).map(x => `"${x.role.name}"`).join(", ")}${firstGroup.length > 3 ? ` 등 ${firstGroup.length}개 직무` : ""}의 점수 차이가 작아(${NEAR}%p 이내) 공동 1순위예요. 우열보다 모두 후보로 보세요.`
+    : `26개 문항 응답 결과입니다. 1순위는 "${list[0].role.name}" (${list[0].fit}%).`;
   $("#r-top").replaceChildren(...list.slice(0, 3).map(({ role, fit }, i) => {
     const st = strengths(role, ds);
     return el("div", { class: "rank" + (i === 0 ? " first" : "") },
-      el("div", { class: "no", text: medals[i] }),
+      el("div", { class: "no", text: (labels[i].tied ? "공동 " : "") + labels[i].no + "순위" }),
       el("h3", { text: role.name }),
       el("div", { class: "en", text: role.en }),
       el("div", { class: "pct" }, String(fit), el("small", { text: "%" })),
@@ -760,12 +775,12 @@ function renderResult() {
 
 function buildProfile() {
   const { ds, list } = rankRoles(answers);
-  const top3 = list.slice(0, 3).map(x => x.role), st = strengths(top3[0], ds);
+  const top3 = list.slice(0, 3).map(x => x.role), st = strengths(top3[0], ds), labels = rankLabels(list);
   return {
     schemaVersion: 1,
     source: "JobFit",
     assessedAt: kstDate().iso,
-    topRoles: list.slice(0, 3).map(({ role, fit }, i) => ({ rank: i + 1, id: role.id, name: role.name, fit })),
+    topRoles: list.slice(0, 3).map(({ role, fit }, i) => ({ rank: i + 1, tied: labels[i].tied, id: role.id, name: role.name, fit })),
     allRoles: list.map(({ role, fit }) => ({ id: role.id, name: role.name, fit })),
     dimScores: Object.fromEntries(DIM_IDS.map(d => [d, { name: DIMS[d].name, score: ds[d] }])),
     strengths: st.good.map(d => ({ id: d, name: DIMS[d].name })),
