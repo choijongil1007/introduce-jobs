@@ -354,12 +354,12 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
 /* ───────── 데이터 ───────── */
 
 const LIFE = [
-  ["솔루션 개발", "엔지니어 · PM", ["풀어야 할 문제 정하기", "제품 만들기"]],
-  ["영업기회 발굴", "Marketing · Sales", ["고객 찾기", "고객 문제 이해하기"]],
-  ["솔루션 검증", "Sales Engineer", ["고객이 원하는 조건 확인하기", "직접 써보게 하기"]],
-  ["솔루션 구축", "Consultant", ["고객 회사에 설치하기", "약속대로 완성하기"]],
-  ["솔루션 운영", "Support Engineer", ["문제없이 쓰도록 돕기", "효과 확인하기"]],
-  ["확산 & 갱신", "CSM · Sales", ["다른 부서로 넓히기", "계속 쓰도록 재계약하기"]],
+  ["솔루션 개발", ["풀어야 할 문제 정하기", "제품 만들기"]],
+  ["영업기회 발굴", ["고객 찾기", "고객 문제 이해하기"]],
+  ["솔루션 검증", ["고객이 원하는 조건 확인하기", "직접 써보게 하기"]],
+  ["솔루션 구축", ["고객 회사에 설치하기", "약속대로 완성하기"]],
+  ["솔루션 운영", ["문제없이 쓰도록 돕기", "효과 확인하기"]],
+  ["확산 & 갱신", ["다른 부서로 넓히기", "계속 쓰도록 재계약하기"]],
 ];
 
 // 진단 차원(성향·역량). 각 차원은 2문항.
@@ -608,16 +608,22 @@ document.addEventListener("click", e => {
 
 /* ───────── 라이프사이클 스트립 ───────── */
 
+/* 단계별 주도 직무(ROLES.stages에서 계산). 화살표에는 대표 3개까지만, 나머지는 "외 N". BD는 추천 제외 직무라 생략. */
+function stageRoles(i) { return ROLES.filter(r => r.stages.includes(i)); }
+function stageLabel(i) {
+  const names = stageRoles(i).filter(r => !r.hardEntry).map(r => r.name);
+  return names.slice(0, 3).join(", ") + (names.length > 3 ? ` 외 ${names.length - 3}` : "");
+}
 function renderLife(target, stages) {
-  target.replaceChildren(...LIFE.map(([a, b], i) =>
-    el("div", { class: !stages || !stages.length || stages.includes(i) ? "" : "off" }, a, el("small", { text: b }))));
+  target.replaceChildren(...LIFE.map(([a], i) =>
+    el("div", { class: !stages || !stages.length || stages.includes(i) ? "" : "off" }, a, el("small", { text: stageLabel(i) }))));
 }
 
 /* 도감: 단계별로 하는 일 + 함께하는 직무 (직무 stages에서 자동 계산) */
 function renderStageBoard() {
-  $("#stage-board").replaceChildren(...LIFE.map(([name, , todo], i) =>
+  $("#stage-board").replaceChildren(...LIFE.map(([name, todo], i) =>
     el("div", { class: "col" },
-      el("div", { class: "who", text: ROLES.filter(r => r.stages.includes(i)).map(r => r.name).join(", ") }),
+      el("div", { class: "who", text: stageRoles(i).map(r => r.name).join(", ") }),
       el("div", { class: "step", text: name }),
       el("ul", {}, todo.map(t => el("li", { text: t }))))));
   const all = ROLES.filter(r => !r.stages.length).map(r => r.name);
