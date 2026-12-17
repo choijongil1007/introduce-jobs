@@ -139,7 +139,6 @@ main { padding: 28px 0 64px; }
 .role-card p { margin-top: 8px; font-size: 14px; color: var(--ink2); }
 .role-card .stg { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--navy2); }
 .badge-hard { font-size: 11px; font-weight: 800; background: #fee2e2; color: #9f1239; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
-.badge-new { font-size: 11px; font-weight: 800; background: #fde68a; color: #78350f; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
 .detail-head h2 { font-size: 24px; letter-spacing: -.01em; }
 .detail-head .en { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .detail-head p { font-size: 16px; font-weight: 600; margin-top: 12px; }
@@ -437,7 +436,7 @@ const ROLES = [
     keywords: ["제품 기획", "로드맵", "요구사항 정의", "사용자 리서치", "우선순위"],
     w: { STRAT: 3, PM: 3, COMM: 2, AMBIG: 1 },
     sample: null },
-  { id: "data", name: "데이터 분석가", en: "Data Analyst / Data Scientist", isNew: true,
+  { id: "data", name: "데이터 분석가", en: "Data Analyst / Data Scientist",
     tag: "데이터로 현상을 설명하고 의사결정의 근거를 만드는 직무", stages: [],
     kpi: ["분석 결과의 의사결정 반영도", "지표 체계·대시보드 구축", "데이터 품질"],
     skills: ["SQL·Python 등 데이터 처리", "가설 설정과 검증", "분석 결과를 쉽게 전달하는 능력"],
@@ -455,7 +454,7 @@ const ROLES = [
     keywords: ["리드 제너레이션", "퍼널", "캠페인 기획", "브랜드 포지셔닝", "B2B 마케팅"],
     w: { CREA: 3, DATA: 3, COMM: 2, DRIVE: 1 },
     sample: ["OpenAI — B2B Marketing Lead, Korea", "B2B 마케팅 플랜 수립, full-funnel 프로그램, Korea Country/GTM·파트너와 협업, pipeline growth 지원."] },
-  { id: "devrel", name: "DevRel", en: "Developer Relations / Developer Advocate", isNew: true,
+  { id: "devrel", name: "DevRel", en: "Developer Relations / Developer Advocate",
     tag: "개발자에게 제품을 알리고 써보게 만들어 생태계를 키우는 직무", stages: [1, 2],
     kpi: ["개발자 가입·활성 사용자", "커뮤니티 성장", "기술 콘텐츠 도달·참여"],
     skills: ["기술을 쉽게 설명하는 발표·글쓰기", "샘플 코드·데모 제작", "커뮤니티 운영"],
@@ -501,7 +500,7 @@ const ROLES = [
     keywords: ["구축", "구현", "배포", "프로젝트 관리", "이해관계자 관리"],
     w: { PM: 3, DIAG: 3, REL: 2, TECH: 1 },
     sample: ["AWS — Delivery Consultant, Security, Professional Services", "고객·파트너 대상 온사이트 기술 engagement, 보안·컴플라이언스 솔루션 구현, 여러 프로젝트에 걸친 hands-on implementation."] },
-  { id: "fde", name: "FDE", en: "Forward Deployed Engineer", isNew: true,
+  { id: "fde", name: "FDE", en: "Forward Deployed Engineer",
     tag: "고객사에 직접 파견되어 현장에서 문제를 파악하고 코드로 즉시 구현하는 엔지니어", stages: [2, 3],
     kpi: ["현장 문제의 해결·구현 속도와 고객 채택(Adoption)", "(슬라이드: 세일즈와 엔지니어링 사이 간극을 메우는 역할)"],
     skills: ["현장 상주, 불명확한 요구사항에서의 문제 파악", "코드로 즉시 구현하는 실행력", "고객 시스템·데이터 통합 이해"],
@@ -828,7 +827,7 @@ $("#r-copy").addEventListener("click", async e => {
 function renderAtlas() {
   $("#atlas-grid").replaceChildren(...ROLES.map(r =>
     el("button", { type: "button", class: "role-card", onclick: () => openRole(r.id) },
-      el("h3", {}, r.name, r.isNew ? el("span", { class: "badge-new", text: "NEW" }) : null, r.hardEntry ? el("span", { class: "badge-hard", text: "진입 난이도 높음" }) : null),
+      el("h3", {}, r.name, r.hardEntry ? el("span", { class: "badge-hard", text: "진입 난이도 높음" }) : null),
       el("div", { class: "en", text: r.en }),
       el("p", { text: r.tag }),
       el("div", { class: "stg", text: r.stages.length ? "단계: " + r.stages.map(i => LIFE[i][0]).join(" · ") : "단계: 전사 지원" }))));
@@ -838,7 +837,7 @@ let lastRole = null;
 function openRole(id) {
   const r = ROLE_BY_ID[id]; lastRole = id;
   $("#role-head").replaceChildren(
-    el("h2", {}, r.name, r.isNew ? el("span", { class: "badge-new", text: "NEW" }) : null, r.hardEntry ? el("span", { class: "badge-hard", text: "진입 난이도 높음" }) : null),
+    el("h2", {}, r.name, r.hardEntry ? el("span", { class: "badge-hard", text: "진입 난이도 높음" }) : null),
     el("div", { class: "en", text: r.en }), el("p", { text: r.tag }),
     r.hardEntry ? el("p", { class: "small", style: "color:var(--rose);font-weight:600", text: r.hardEntry }) : null);
   renderLife($("#life-role"), r.stages);
