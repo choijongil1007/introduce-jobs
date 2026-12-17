@@ -65,6 +65,18 @@ main { padding: 28px 0 64px; }
 .step b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue-weak); color: var(--navy2); font-size: 13px; margin-bottom: 8px; }
 
 /* 라이프사이클 */
+/* 단계별로 하는 일 (도감) */
+.stage-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; }
+.stage-board .col { display: flex; flex-direction: column; min-width: 0; word-break: keep-all; }
+.stage-board .who { min-height: 58px; display: flex; align-items: flex-end; justify-content: center; text-align: center;
+  padding: 0 8px 10px; font-size: 12.5px; font-weight: 700; color: var(--navy); line-height: 1.35; }
+.stage-board .step { padding: 16px 14px 16px 22px; font-size: 14px; font-weight: 800; color: var(--navy); text-align: center; line-height: 1.3;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 12px 50%); margin-right: -4px; }
+.stage-board .col:nth-child(1) .step { background: #cfe0f6; } .stage-board .col:nth-child(2) .step { background: #b4cdef; }
+.stage-board .col:nth-child(3) .step { background: #8fb4e6; } .stage-board .col:nth-child(4) .step { background: #5f93d8; color: #fff; }
+.stage-board .col:nth-child(5) .step { background: #2f6fc4; color: #fff; } .stage-board .col:nth-child(6) .step { background: #1d4a8a; color: #fff; }
+.stage-board ul { margin: 12px 0 0; padding-left: 20px; padding-right: 8px; font-size: 13px; color: var(--ink2); }
+.stage-board li + li { margin-top: 4px; }
 .life { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; }
 .life div { position: relative; padding: 12px 14px 12px 22px; font-size: 12.5px; font-weight: 700; color: var(--navy);
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 12px 50%); margin-right: -4px; text-align: center; line-height: 1.3; }
@@ -149,11 +161,6 @@ main { padding: 28px 0 64px; }
 .quad ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink2); }
 .quad li + li { margin-top: 3px; }
 .sample { font-size: 14px; background: #fff; border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; }
-table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; }
-table.cmp th { background: var(--navy); color: #fff; padding: 10px; text-align: left; font-weight: 600; }
-table.cmp td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-table.cmp td:first-child { font-weight: 700; white-space: nowrap; }
-.table-scroll { overflow-x: auto; }
 .back { background: none; border: 0; color: var(--navy2); font-weight: 700; font-size: 14px; padding: 0; }
 
 footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 20px 40px; }
@@ -164,6 +171,9 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
   .bar-row { grid-template-columns: 112px 1fr 44px; }
   .life { grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .life div { clip-path: none; border-radius: 8px; margin: 0; }
+  .stage-board { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
+  .stage-board .who { order: 0; min-height: 0; justify-content: flex-start; text-align: left; padding: 0 0 6px; }
+  .stage-board .step { clip-path: none; border-radius: 8px; margin: 0; padding: 12px; }
   .scale { gap: 6px; }
   .scale button { padding: 10px 2px; font-size: 11.5px; }
 }
@@ -315,20 +325,10 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
     </div>
     <div class="role-grid" id="atlas-grid"></div>
     <div class="card">
-      <h2>역할의 경계선</h2>
-      <p class="muted small" style="margin-bottom:12px">고객 대면 기술·영업 직무는 활동 구간으로 구분합니다.</p>
-      <div class="table-scroll">
-        <table class="cmp">
-          <thead><tr><th>직무</th><th>활동 구간</th><th>대표 활동</th><th>요약</th></tr></thead>
-          <tbody>
-            <tr><td>세일즈 엔지니어</td><td>기회 검토 ~ 제안/협상</td><td>PoC, 기술 미팅, 제안서 작성</td><td>고객의 문제를 기술로 해결해 수주를 담당하는 사람</td></tr>
-            <tr><td>영업</td><td>리드 발굴 ~ 계약 체결</td><td>기회 발굴, 제안 전략, 가격 협상</td><td>영업 전략을 이끌고 계약을 성사시키는 사람</td></tr>
-            <tr><td>컨설턴트</td><td>계약 이후 프로젝트</td><td>요구사항 분석, 맞춤 구현, 교육</td><td>계약된 솔루션을 실제로 구현하고 적용하는 사람</td></tr>
-            <tr><td>CSM</td><td>도입 이후 ~ 운영/확장</td><td>온보딩, 성과 관리, 리뉴얼 유도</td><td>고객이 제품을 잘 쓰고 성과를 내게 돕는 사람</td></tr>
-            <tr><td>기술지원</td><td>사용 중 문제 발생 시</td><td>문제 진단, 트러블슈팅, 패치 제공</td><td>사용 중 발생한 기술 문제를 신속하게 해결하는 사람</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <h2>단계별로 하는 일</h2>
+      <p class="muted small" style="margin-bottom:14px">단계마다 하는 일과 함께하는 직무예요. 한 직무가 여러 단계에 걸치기도 합니다.</p>
+      <div class="stage-board" id="stage-board"></div>
+      <p class="small muted" id="stage-note" style="margin-top:14px"></p>
     </div>
   </section>
 
@@ -354,12 +354,12 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
 /* ───────── 데이터 ───────── */
 
 const LIFE = [
-  ["솔루션 개발", "엔지니어 · PM"],
-  ["영업기회 발굴", "Marketing · Sales"],
-  ["솔루션 검증", "Sales Engineer"],
-  ["솔루션 구축", "Consultant"],
-  ["솔루션 운영", "Support Engineer"],
-  ["확산 & 갱신", "CSM · Sales"],
+  ["솔루션 개발", "엔지니어 · PM", ["풀어야 할 문제 정하기", "제품 만들기"]],
+  ["영업기회 발굴", "Marketing · Sales", ["고객 찾기", "고객 문제 이해하기"]],
+  ["솔루션 검증", "Sales Engineer", ["고객이 원하는 조건 확인하기", "직접 써보게 하기"]],
+  ["솔루션 구축", "Consultant", ["고객 회사에 설치하기", "약속대로 완성하기"]],
+  ["솔루션 운영", "Support Engineer", ["문제없이 쓰도록 돕기", "효과 확인하기"]],
+  ["확산 & 갱신", "CSM · Sales", ["다른 부서로 넓히기", "계속 쓰도록 재계약하기"]],
 ];
 
 // 진단 차원(성향·역량). 각 차원은 2문항.
@@ -483,7 +483,7 @@ const ROLES = [
     hardEntry: "경력직 중심 직무로 신입·주니어 공고가 드물어, 적합 직무 추천에서는 제외했어요. 영업·마케팅·컨설팅 등에서 경력을 쌓은 뒤 도전하는 경우가 일반적입니다.",
     sample: ["BSI — Business Development Executive", "Key Account 관계 관리, 시장 정보 DB 구축, 신규 사업 이니셔티브 제안, 파이프라인 확보, 경영진 레벨 관계 구축."] },
   { id: "se", name: "세일즈 엔지니어", en: "Solutions Architect / Solutions Engineer / Presales",
-    tag: "기술적으로 고객에게 확신을 주어 영업이 계약을 따내도록 돕는 직무", stages: [2],
+    tag: "기술적으로 고객에게 확신을 주어 영업이 계약을 따내도록 돕는 직무", stages: [1, 2],
     kpi: ["Win rate 기여도, POC·데모 성공률", "기술 이슈로 인한 딜 실패율"],
     skills: ["발표력, 복잡한 기술을 쉽게 번역하는 능력", "짧은 시간 내 고객 니즈 파악력"],
     signals: ["\"기술 발표\", \"데모(시연)\"", "\"PoC(개념검증)\", \"제안요청서(RFP) 대응\""],
@@ -611,6 +611,17 @@ document.addEventListener("click", e => {
 function renderLife(target, stages) {
   target.replaceChildren(...LIFE.map(([a, b], i) =>
     el("div", { class: !stages || !stages.length || stages.includes(i) ? "" : "off" }, a, el("small", { text: b }))));
+}
+
+/* 도감: 단계별로 하는 일 + 함께하는 직무 (직무 stages에서 자동 계산) */
+function renderStageBoard() {
+  $("#stage-board").replaceChildren(...LIFE.map(([name, , todo], i) =>
+    el("div", { class: "col" },
+      el("div", { class: "who", text: ROLES.filter(r => r.stages.includes(i)).map(r => r.name).join(", ") }),
+      el("div", { class: "step", text: name }),
+      el("ul", {}, todo.map(t => el("li", { text: t }))))));
+  const all = ROLES.filter(r => !r.stages.length).map(r => r.name);
+  $("#stage-note").textContent = all.length ? `특정 단계에 묶이지 않고 전 단계를 지원하는 직무: ${all.join(", ")}` : "";
 }
 
 /* ───────── 진단 ───────── */
@@ -867,6 +878,7 @@ $("#role-back").addEventListener("click", () => show("atlas"));
 function init() {
   renderLife($("#life-home"), null);
   renderAtlas();
+  renderStageBoard();
   loadSaved();
   const h = location.hash.slice(1);
   const shared = h.match(/^r=([1-5]{26})$/);
